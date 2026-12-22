@@ -7,63 +7,46 @@
 *{margin:0;padding:0;box-sizing:border-box;font-family:system-ui,sans-serif}
 body{background:#0a0a0a;color:#fff;padding:16px}
 .box{max-width:480px;margin:0 auto}
-h1{text-align:center;font-size:24px;margin:12px 0 4px} h1 span{color:#facc15}
-.sub{text-align:center;color:#888;font-size:12px;margin-bottom:12px}
+h1{text-align:center;font-size:24px;margin:10px 0 4px} h1 span{color:#facc15}
+.sub{text-align:center;color:#888;font-size:12px;margin-bottom:10px}
 .note{background:#1a1500;border:1px solid #facc15;border-radius:10px;padding:10px;font-size:11px;line-height:1.5;color:#ccc;text-align:center}
 .card{background:#171717;border:1px solid #262626;border-radius:16px;padding:16px;margin-top:12px}
-.row{display:flex;gap:8px}
-button{flex:1;padding:12px;border:none;border-radius:999px;font-weight:700;font-size:14px;cursor:pointer}
-.start{background:#facc15;color:#000}.stop{background:#ef4444;color:#fff}
+button{width:100%;padding:14px;border:none;border-radius:999px;font-weight:800;font-size:15px;cursor:pointer;margin-top:10px}
+.run{background:#22c55e;color:#000;font-size:17px;padding:16px}
+.small{background:#262626;color:#fff}
+.dl{background:#facc15;color:#000}
 textarea{width:100%;padding:12px;border-radius:10px;border:1px solid #333;background:#000;color:#fff;margin-top:12px;font-size:16px;resize:none}
 .stats{display:flex;justify-content:space-between;background:#000;border-radius:10px;padding:10px;font-size:13px;margin-top:10px;color:#aaa}
 .stats b{color:#fff}
-.demo{width:100%;background:#22c55e;color:#000;margin-top:10px}
-.small{width:100%;background:#262626;color:#fff;margin-top:8px}
-#logBox{background:#000;border:1px solid #22c55e;border-radius:10px;padding:12px;font-size:13px;font-family:monospace;min-height:150px;max-height:220px;overflow:auto;line-height:1.9;color:#a7f3d0;margin-top:12px}
+#logBox{background:#000;border:1px solid #22c55e;border-radius:10px;padding:12px;font-size:13px;font-family:monospace;min-height:150px;max-height:240px;overflow:auto;line-height:1.9;color:#a7f3d0;margin-top:12px}
 .foot{text-align:center;color:#666;font-size:11px;line-height:1.6;margin:14px 0}
 </style>
 </head>
 <body>
 <div class="box">
 <h1>⌨️ Keylogger <span>Lab</span></h1>
-<p class="sub">CyberSec Task 03 • Ethical Demo</p>
-<div class="note">⚠️ Only logs YOUR OWN typing inside this box.<br>Visible • With Consent • No sending anywhere.</div>
+<p class="sub">CyberSec Task 03 • Ethical Demo • My Own Typing Only</p>
+<div class="note">⚠️ Only logs YOUR OWN typing inside this box.<br>Visible • No hiding • No sending anywhere.</div>
 
 <div class="card">
-<div style="text-align:center;font-size:13px">Status: <b id="status" style="color:#ef4444">● STOPPED</b></div>
-<div class="row" style="margin-top:10px">
-<button class="start" onclick="startLog()">▶ Start</button>
-<button class="stop" onclick="stopLog()">■ Stop</button>
-</div>
-<textarea id="typeBox" rows="3" placeholder="Type here..." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" oninput="onType()"></textarea>
+<div style="text-align:center;font-size:13px">Status: <b id="status" style="color:#22c55e">● READY</b></div>
+<!-- ONE BUTTON - ON TOP, keyboard no go cover am -->
+<button class="run" onclick="runDemo()">▶ Run Demo: Hello 123</button>
+<textarea id="typeBox" rows="3" placeholder="Demo go type here by itself... Or you fit type yourself, e go log am too." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" oninput="onType()"></textarea>
 <div class="stats"><span>Total: <b id="total">0</b></span><span>Letters: <b id="letters">0</b></span><span>Numbers: <b id="numbers">0</b></span></div>
-<button class="demo" onclick="autoTypeDemo()">⌨️ Auto-Type: Hello 123</button>
 <button class="small" onclick="clearLog()">🗑️ Clear</button>
-<button class="small" style="background:#facc15;color:#000" onclick="downloadLog()">⬇️ Download keylog.txt</button>
-<div id="logBox">Tap Start, then Auto-Type...</div>
+<button class="dl" onclick="downloadLog()">⬇️ Download keylog.txt</button>
+<div id="logBox">Tap ▶ Run Demo...</div>
 </div>
 
 <p class="foot">How it works: Hook keyboard → Log key + time → Save to file.<br>Defend: Antivirus • 2FA • No cracked apps<br>© 2026 Brownson Success • Task 03</p>
 </div>
 
 <script>
-let logging=false, total=0, letters=0, numbers=0;
+let total=0, letters=0, numbers=0;
 let logLines=[]; let prevText=""; let autoTyping=false;
-function startLog(){
-  if(!confirm("Log YOUR OWN typing only? Tap OK.")) return;
-  document.getElementById('typeBox').value=""; prevText="";
-  logging=true;
-  document.getElementById('status').textContent='● LOGGING';
-  document.getElementById('status').style.color='#22c55e';
-  document.getElementById('logBox').innerHTML='--- LOGGING STARTED ---<br>';
-  document.getElementById('typeBox').focus();
-}
-function stopLog(){
-  logging=false;
-  document.getElementById('status').textContent='● STOPPED';
-  document.getElementById('status').style.color='#ef4444';
-  document.getElementById('logBox').innerHTML+='--- STOPPED ---<br>';
-}
+let logging=true; // ALWAYS ON - no more STOPPED wahala
+
 function addLog(display, raw){
   const now=new Date().toLocaleTimeString();
   total++;
@@ -77,8 +60,9 @@ function addLog(display, raw){
   document.getElementById('numbers').textContent=numbers;
 }
 function onType(){
-  if(!logging || autoTyping){ prevText=document.getElementById('typeBox').value; return; }
+  if(autoTyping){ prevText=document.getElementById('typeBox').value; return; }
   const cur=document.getElementById('typeBox').value;
+  // Always log, even if you type yourself
   if(cur.length < prevText.length){
     for(let i=0;i<(prevText.length-cur.length);i++) addLog('[BACKSPACE]',' ');
   } else if(cur.length > prevText.length){
@@ -86,20 +70,32 @@ function onType(){
     for(let ch of added) addLog(ch===' '?'[SPACE]':ch, ch);
   }
   prevText=cur;
+  document.getElementById('status').textContent='● LOGGING';
 }
-function autoTypeDemo(){
-  if(!logging){ alert('Tap Start first!'); return; }
-  const text="Hello 123"; let i=0;
+function runDemo(){
+  // ONE TAP = Clear + Start + Auto-Type + Stop
   const box=document.getElementById('typeBox');
-  box.value=""; prevText=""; autoTyping=true;
+  box.value=""; prevText=""; total=letters=numbers=0; logLines=[];
+  document.getElementById('total').textContent='0';
+  document.getElementById('letters').textContent='0';
+  document.getElementById('numbers').textContent='0';
+  document.getElementById('logBox').innerHTML='--- LOGGING STARTED ---<br>';
+  document.getElementById('status').textContent='● LOGGING';
+  document.getElementById('status').style.color='#22c55e';
+  const text="Hello 123"; let i=0; autoTyping=true;
   const t=setInterval(()=>{
-    if(i>=text.length){ clearInterval(t); autoTyping=false; prevText=box.value; return; }
+    if(i>=text.length){
+      clearInterval(t); autoTyping=false; prevText=box.value;
+      document.getElementById('logBox').innerHTML+='--- DONE ✅ ---<br>';
+      document.getElementById('status').textContent='● DONE ✅';
+      return;
+    }
     const ch=text[i]; box.value+=ch;
     addLog(ch===' '?'[SPACE]':ch, ch);
     i++;
   }, 350);
 }
-function clearLog(){ logLines=[]; total=letters=numbers=0; prevText=""; document.getElementById('total').textContent='0'; document.getElementById('letters').textContent='0'; document.getElementById('numbers').textContent='0'; document.getElementById('logBox').innerHTML='Log cleared.'; document.getElementById('typeBox').value=''; logging=false; document.getElementById('status').textContent='● STOPPED'; document.getElementById('status').style.color='#ef4444'; }
+function clearLog(){ total=letters=numbers=0; logLines=[]; prevText=""; document.getElementById('total').textContent='0'; document.getElementById('letters').textContent='0'; document.getElementById('numbers').textContent='0'; document.getElementById('logBox').innerHTML='Log cleared. Tap Run Demo...'; document.getElementById('typeBox').value=''; document.getElementById('status').textContent='● READY'; }
 function downloadLog(){
   const blob=new Blob(['MY OWN TYPING ONLY\n'+logLines.join('\n')],{type:'text/plain'});
   const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='keylog.txt'; a.click();
