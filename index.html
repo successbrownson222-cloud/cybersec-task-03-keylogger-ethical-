@@ -2,133 +2,106 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Ethical Keylogger Lab | CyberSec Task 03</title>
+<title>Keylogger Lab | Task 03</title>
 <style>
-*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',system-ui,sans-serif}
-body{background:#020617;color:#e2e8f0;padding:16px}
-header{text-align:center;margin:16px 0} header h1{font-size:28px} header h1 span{color:#facc15}
-header p{color:#94a3b8;max-width:600px;margin:8px auto;line-height:1.5;font-size:14px}
-.warn{background:#451a03;border:1px solid #f59e0b;border-radius:12px;padding:12px;font-size:12px;line-height:1.6;max-width:700px;margin:10px auto}
-.badge{display:inline-block;background:#0f172a;border:1px solid #1e293b;padding:5px 12px;border-radius:999px;font-size:12px;color:#94a3b8;margin:3px}
-.wrap{max-width:900px;margin:16px auto;display:grid;grid-template-columns:1fr 1fr;gap:14px}
-.card{background:#0f172a;border:1px solid #1e293b;border-radius:18px;padding:20px}
-.btn{width:100%;padding:13px;border:none;border-radius:999px;background:#facc15;color:#000;font-weight:800;font-size:15px;cursor:pointer;margin-top:10px}
-.btn2{background:#1e293b;color:#fff}.btn-red{background:#ef4444;color:#fff}.btn-green{background:#22c55e;color:#000}
-textarea{width:100%;padding:12px;border-radius:10px;border:1px solid #1e293b;background:#020617;color:#fff;margin-top:6px;font-size:15px}
-label{font-size:12px;color:#94a3b8;margin-top:10px;display:block}
-#logBox{background:#000;border:1px solid #22c55e;border-radius:10px;padding:12px;font-size:12px;font-family:monospace;min-height:180px;max-height:250px;overflow:auto;line-height:1.8;color:#a7f3d0}
-.stat{display:flex;justify-content:space-between;background:#020617;border:1px solid #1e293b;border-radius:10px;padding:10px;font-size:13px;margin-top:8px}
-footer{text-align:center;color:#64748b;font-size:12px;padding:24px}
-@media(max-width:768px){.wrap{grid-template-columns:1fr}}
+*{margin:0;padding:0;box-sizing:border-box;font-family:system-ui,sans-serif}
+body{background:#0a0a0a;color:#fff;padding:16px}
+.box{max-width:480px;margin:0 auto}
+h1{text-align:center;font-size:24px;margin:12px 0 4px} h1 span{color:#facc15}
+.sub{text-align:center;color:#888;font-size:12px;margin-bottom:12px}
+.note{background:#1a1500;border:1px solid #facc15;border-radius:10px;padding:10px;font-size:11px;line-height:1.5;color:#ccc;text-align:center}
+.card{background:#171717;border:1px solid #262626;border-radius:16px;padding:16px;margin-top:12px}
+.row{display:flex;gap:8px}
+button{flex:1;padding:12px;border:none;border-radius:999px;font-weight:700;font-size:14px;cursor:pointer}
+.start{background:#facc15;color:#000}.stop{background:#ef4444;color:#fff}
+textarea{width:100%;padding:12px;border-radius:10px;border:1px solid #333;background:#000;color:#fff;margin-top:12px;font-size:16px;resize:none}
+.stats{display:flex;justify-content:space-between;background:#000;border-radius:10px;padding:10px;font-size:13px;margin-top:10px;color:#aaa}
+.stats b{color:#fff}
+.demo{width:100%;background:#22c55e;color:#000;margin-top:10px}
+.small{width:100%;background:#262626;color:#fff;margin-top:8px}
+#logBox{background:#000;border:1px solid #22c55e;border-radius:10px;padding:12px;font-size:13px;font-family:monospace;min-height:150px;max-height:220px;overflow:auto;line-height:1.9;color:#a7f3d0;margin-top:12px}
+.foot{text-align:center;color:#666;font-size:11px;line-height:1.6;margin:14px 0}
 </style>
 </head>
 <body>
-<header><h1>Ethical <span>Keylogger Lab</span></h1><p>Cyber Security Task 03 — Phone Version V3 — Auto-Type Demo, no keyboard wahala.</p>
-<div class="warn">⚠️ <b>ETHICS + CONSENT:</b> This demo only logs keys you type <b>inside the box below</b> on YOUR OWN device, while logging is ON. E no dey run for background, e no dey hide, e no dey send anywhere.</div>
-<div><span class="badge">👁️ Visible — Not Hidden</span><span class="badge">✅ Consent Required</span><span class="badge">📱 Phone Fixed V3</span><span class="badge">📄 Saves to .txt</span></div></header>
-<div class="wrap">
+<div class="box">
+<h1>⌨️ Keylogger <span>Lab</span></h1>
+<p class="sub">CyberSec Task 03 • Ethical Demo</p>
+<div class="note">⚠️ Only logs YOUR OWN typing inside this box.<br>Visible • With Consent • No sending anywhere.</div>
+
 <div class="card">
-<h3>⌨️ Typing Area (Log Target)</h3>
-<label>Status: <span id="status" style="color:#ef4444;font-weight:800">● STOPPED</span></label>
-<div style="display:flex;gap:8px;margin-top:8px"><button class="btn" style="margin:0" onclick="startLog()">▶️ Start Logging</button><button class="btn btn-red" style="margin:0" onclick="stopLog()">⏹️ Stop</button></div>
-<label>Type here — only this box dey logged:</label>
-<textarea id="typeBox" rows="4" placeholder="Tap Start, then type OR tap Auto-Type Demo below..." oninput="onType()"></textarea>
-<div class="stat"><span>Total: <b id="total">0</b></span><span>Letters: <b id="letters">0</b></span><span>Numbers: <b id="numbers">0</b></span><span>Special: <b id="special">0</b></span></div>
-<button class="btn btn-green" onclick="autoTypeDemo()">⌨️ Auto-Type Demo: Hello 123 (No Keyboard Needed)</button>
-<button class="btn btn2" onclick="clearLog()">🗑️ Clear Log</button>
-<button class="btn" onclick="downloadLog()">⬇️ Download keylog.txt</button>
-<p style="color:#94a3b8;font-size:12px;margin-top:8px;line-height:1.6">✅ <b>For Video:</b> Tap <b style="color:#fff">Clear → Start → Auto-Type Demo</b>. E go type by itself, log go fill. No keyboard needed!</p>
+<div style="text-align:center;font-size:13px">Status: <b id="status" style="color:#ef4444">● STOPPED</b></div>
+<div class="row" style="margin-top:10px">
+<button class="start" onclick="startLog()">▶ Start</button>
+<button class="stop" onclick="stopLog()">■ Stop</button>
 </div>
-<div class="card">
-<h3>📄 Live Log File (keylog.txt)</h3>
-<div id="logBox">Press START LOGGING to begin...<br>Log go appear here in real-time.</div>
-<h4 style="margin-top:14px">How Real Keyloggers Work</h4>
-<p style="color:#94a3b8;font-size:12px;line-height:1.7">1. <b style="color:#fff">Hook keyboard</b> — Listen to every key press.<br>2. <b style="color:#fff">Log + Timestamp</b> — Save key + time to file.<br>3. <b style="color:#fff">Exfiltrate</b> (malicious) — Send file to attacker.<br>4. <b style="color:#fff">Hide</b> (malicious) — Run for background, no window.<br><br><b style="color:#facc15">Phone Fix V3:</b> Android keyboard fit send UNIDENTIFIED or no add characters if box don get old text. So Start now auto-clears box, and Auto-Type Demo types for you.</p>
-<h4 style="margin-top:14px">How To Defend Yourself</h4>
-<p style="color:#94a3b8;font-size:12px;line-height:1.7">✅ Antivirus updated<br>✅ No cracked software / unknown .exe<br>✅ Use 2FA<br>✅ On-Screen Keyboard for bank password for public PC<br>✅ Check Task Manager for strange programs</p>
-<h4 style="margin-top:14px">Colab / Python Results</h4>
-<p style="color:#94a3b8;font-size:12px;line-height:1.6">Language: Python (Colab Simulation) + JS (Web Demo)<br>Input: <b style="color:#fff">Hello Success123</b> → All keys logged ✅<br>File: <b style="color:#fff">keylog.txt</b> with timestamps ✅</p>
+<textarea id="typeBox" rows="3" placeholder="Type here..." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" oninput="onType()"></textarea>
+<div class="stats"><span>Total: <b id="total">0</b></span><span>Letters: <b id="letters">0</b></span><span>Numbers: <b id="numbers">0</b></span></div>
+<button class="demo" onclick="autoTypeDemo()">⌨️ Auto-Type: Hello 123</button>
+<button class="small" onclick="clearLog()">🗑️ Clear</button>
+<button class="small" style="background:#facc15;color:#000" onclick="downloadLog()">⬇️ Download keylog.txt</button>
+<div id="logBox">Tap Start, then Auto-Type...</div>
 </div>
+
+<p class="foot">How it works: Hook keyboard → Log key + time → Save to file.<br>Defend: Antivirus • 2FA • No cracked apps<br>© 2026 Brownson Success • Task 03</p>
 </div>
-<footer>© 2026 CyberSec Task 03 by Brownson Success • Ethical Keylogger Lab — For Education Only</footer>
+
 <script>
-let logging=false, total=0, letters=0, numbers=0, special=0;
-let logLines=[]; let prevText="";
+let logging=false, total=0, letters=0, numbers=0;
+let logLines=[]; let prevText=""; let autoTyping=false;
 function startLog(){
-  if(!confirm("⚠️ ETHICAL CONSENT:\n\nYou go log YOUR OWN typing inside this box only.\nNo background logging. No sending anywhere.\n\nTap OK to START.")) return;
-  // FIX: Auto-clear box so old Hello123 no confuse logger
-  document.getElementById('typeBox').value="";
-  prevText="";
+  if(!confirm("Log YOUR OWN typing only? Tap OK.")) return;
+  document.getElementById('typeBox').value=""; prevText="";
   logging=true;
-  document.getElementById('status').textContent='● LOGGING... (Visible)';
+  document.getElementById('status').textContent='● LOGGING';
   document.getElementById('status').style.color='#22c55e';
-  document.getElementById('logBox').innerHTML+='--- LOGGING STARTED ---<br>';
+  document.getElementById('logBox').innerHTML='--- LOGGING STARTED ---<br>';
   document.getElementById('typeBox').focus();
 }
 function stopLog(){
   logging=false;
   document.getElementById('status').textContent='● STOPPED';
   document.getElementById('status').style.color='#ef4444';
-  document.getElementById('logBox').innerHTML+='--- LOGGING STOPPED ---<br>';
+  document.getElementById('logBox').innerHTML+='--- STOPPED ---<br>';
 }
-function addLog(display, rawChar){
+function addLog(display, raw){
   const now=new Date().toLocaleTimeString();
   total++;
-  if(/[a-zA-Z]/.test(rawChar)) letters++;
-  else if(/[0-9]/.test(rawChar)) numbers++;
-  else special++;
-  const line=`${now} | Key: ${display}`;
-  logLines.push(line);
-  document.getElementById('logBox').innerHTML+=line+'<br>';
-  document.getElementById('logBox').scrollTop=99999;
+  if(/[a-zA-Z]/.test(raw)) letters++;
+  else if(/[0-9]/.test(raw)) numbers++;
+  logLines.push(now+' | '+display);
+  document.getElementById('logBox').innerHTML+=now+' | '+display+'<br>';
+  document.getElementById('logBox').scrollTop=9999;
   document.getElementById('total').textContent=total;
   document.getElementById('letters').textContent=letters;
   document.getElementById('numbers').textContent=numbers;
-  document.getElementById('special').textContent=special;
 }
 function onType(){
-  if(!logging) { prevText=document.getElementById('typeBox').value; return; }
+  if(!logging || autoTyping){ prevText=document.getElementById('typeBox').value; return; }
   const cur=document.getElementById('typeBox').value;
   if(cur.length < prevText.length){
-    const diff = prevText.length - cur.length;
-    for(let i=0;i<diff;i++) addLog('[BACKSPACE]', ' ');
+    for(let i=0;i<(prevText.length-cur.length);i++) addLog('[BACKSPACE]',' ');
   } else if(cur.length > prevText.length){
-    const added = cur.slice(prevText.length);
-    let charsToLog = added;
-    if(added.length===0){
-      for(let i=0;i<cur.length;i++){ if(cur[i]!==prevText[i]){ charsToLog=cur[i]; break; } }
-    }
-    for(let ch of charsToLog){
-      let disp = ch;
-      if(ch===' ') disp='[SPACE]';
-      else if(ch==='\n') disp='[ENTER]';
-      addLog(disp, ch);
-    }
+    const added=cur.slice(prevText.length) || cur.slice(-1);
+    for(let ch of added) addLog(ch===' '?'[SPACE]':ch, ch);
   }
   prevText=cur;
 }
-// NEW: Auto-Type - types by itself, no keyboard needed
 function autoTypeDemo(){
-  if(!logging){ alert('Tap START LOGGING first!'); return; }
-  const text="Hello 123";
-  let i=0;
+  if(!logging){ alert('Tap Start first!'); return; }
+  const text="Hello 123"; let i=0;
   const box=document.getElementById('typeBox');
-  box.value=""; prevText="";
-  const timer=setInterval(()=>{
-    if(i>=text.length){ clearInterval(timer); return; }
-    const ch=text[i];
-    box.value+=ch;
-    let disp=ch;
-    if(ch===' ') disp='[SPACE]';
-    addLog(disp, ch);
-    prevText=box.value;
+  box.value=""; prevText=""; autoTyping=true;
+  const t=setInterval(()=>{
+    if(i>=text.length){ clearInterval(t); autoTyping=false; prevText=box.value; return; }
+    const ch=text[i]; box.value+=ch;
+    addLog(ch===' '?'[SPACE]':ch, ch);
     i++;
-  }, 300);
+  }, 350);
 }
-function clearLog(){ logLines=[]; total=letters=numbers=special=0; prevText=""; document.getElementById('total').textContent='0'; document.getElementById('letters').textContent='0'; document.getElementById('numbers').textContent='0'; document.getElementById('special').textContent='0'; document.getElementById('logBox').innerHTML='Log cleared.<br>'; document.getElementById('typeBox').value=''; logging=false; document.getElementById('status').textContent='● STOPPED'; document.getElementById('status').style.color='#ef4444'; }
+function clearLog(){ logLines=[]; total=letters=numbers=0; prevText=""; document.getElementById('total').textContent='0'; document.getElementById('letters').textContent='0'; document.getElementById('numbers').textContent='0'; document.getElementById('logBox').innerHTML='Log cleared.'; document.getElementById('typeBox').value=''; logging=false; document.getElementById('status').textContent='● STOPPED'; document.getElementById('status').style.color='#ef4444'; }
 function downloadLog(){
-  const text='ETHICAL KEYLOGGER LAB - MY OWN TYPING ONLY\n'+logLines.join('\n');
-  const blob=new Blob([text],{type:'text/plain'});
+  const blob=new Blob(['MY OWN TYPING ONLY\n'+logLines.join('\n')],{type:'text/plain'});
   const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='keylog.txt'; a.click();
 }
 </script>
